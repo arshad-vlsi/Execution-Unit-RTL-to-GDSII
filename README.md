@@ -217,9 +217,6 @@ Execution-Unit-RTL-to-GDSII/
 │   ├── simulation/               waveforms
 │   ├── synthesis/                synthesis screenshots
 │   └── physical_design/          screenshots used in the documentation
-├── reports/
-│   └── simulation/
-│       └── execution_unit_simulation_transcript.txt
 ├── docs/
 │   ├── Architecture.md
 │   ├── Design_Flow.md
