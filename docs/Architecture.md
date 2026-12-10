@@ -15,7 +15,7 @@ This document describes the architecture of the 32-bit Processor Execution Unit 
 
 ## Block Diagram
 
-![Architecture Diagram](../images/architecture.svg)
+![Architecture Diagram](../images/architecture/architecture.svg)
 
 Text view of the same structure:
 
@@ -82,7 +82,7 @@ Text view of the same structure:
 - **Synchronous write** on the positive clock edge, controlled by `reg_write`
 - **Dual asynchronous read ports** (`read_addr1` / `read_data1`, `read_addr2` / `read_data2`)
 - Interface: `clk`, `rst`, `reg_write`, `write_addr`, `write_data`, `read_addr1`, `read_addr2`, `read_data1`, `read_data2`
-- Version 1 (Day 3) named the write enable `we`; see [Day03_Update.md](Day03_Update.md)
+- Version 1 named the write enable `we`. Version 2 names it `reg_write`
 
 ---
 
@@ -145,6 +145,42 @@ The initialization path and normal write-back share the Register File's single w
 
 ---
 
+## Instruction Format
+
+The instruction is 32 bits wide. The field positions are defined as macros in `rtl/defines.vh`.
+
+```
+ 31      28 | 27    23 | 22    18 | 17    13 | 12          0
+ ───────────┼──────────┼──────────┼──────────┼─────────────
+   opcode   |    rd    |   rs1    |   rs2    |   reserved
+  (4 bits)  | (5 bits) | (5 bits) | (5 bits) |  (13 bits)
+```
+
+| Field | Bits | Description |
+|-------|------|-------------|
+| opcode | 31:28 | Operation select, drives `alu_op` |
+| rd | 27:23 | Destination register |
+| rs1 | 22:18 | Source register 1 |
+| rs2 | 17:13 | Source register 2 |
+| reserved | 12:0 | Not used |
+
+| Opcode | Operation | Result |
+|--------|-----------|--------|
+| 0 | ADD | `rs1 + rs2` |
+| 1 | SUB | `rs1 - rs2` |
+| 2 | AND | `rs1 & rs2` |
+| 3 | OR | `rs1 \| rs2` |
+| 4 | XOR | `rs1 ^ rs2` |
+| 5 | NOT | `~rs1` |
+| 6 | SLL | `rs1 << rs2[4:0]` |
+| 7 | SRL | `rs1 >> rs2[4:0]` |
+| 8 | SLT | `1` if `rs1 < rs2`, else `0` (unsigned comparison) |
+| 9 | PASS A | `rs1` |
+
+Example: `ADD R3, R1, R2` is encoded as `{4'b0000, 5'd3, 5'd1, 5'd2, 13'd0}` = `0x01844000`.
+
+---
+
 ## Data Flow
 
 ```
@@ -158,6 +194,4 @@ The initialization path and normal write-back share the Register File's single w
 
 ---
 
-*For instruction encoding details see [Instruction_Set.md](Instruction_Set.md)*
-*For project progress see [Progress_Log.md](Progress_Log.md)*
-*For Day 5 details see [Day05_Update.md](Day05_Update.md)*
+*For the implementation flow see [Design_Flow.md](Design_Flow.md). For verification and synthesis results see [Results.md](Results.md).*
