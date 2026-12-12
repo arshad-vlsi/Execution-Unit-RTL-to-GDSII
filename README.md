@@ -238,7 +238,7 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 - [x] Synthesis environment setup
 - [x] RTL synthesis
 - [x] Area analysis
-- [ ] Gate-level analysis
+- [x] Gate-level analysis
 - [ ] Timing analysis
 - [ ] Power analysis
 - [ ] Innovus setup (scripts added)
