@@ -9,7 +9,7 @@
 
 ![Verification](https://img.shields.io/badge/Functional%20Verification-10%2F10%20Passed-2ea44f?style=flat-square)
 ![Synthesis](https://img.shields.io/badge/RTL%20Synthesis-Complete-2ea44f?style=flat-square)
-![Physical Design](https://img.shields.io/badge/Physical%20Design-In%20Progress-yellow?style=flat-square)
+![Physical Design](https://img.shields.io/badge/Physical%20Design-Through%20Post--Route-2ea44f?style=flat-square)
 
 RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction Decoder, Register File and ALU) with Verilog HDL, Cadence Xcelium, Cadence Genus and Cadence Innovus.
 
@@ -21,7 +21,7 @@ RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction De
 
 The design is a 32-bit processor execution unit. A 32-bit instruction is decoded, the operands are read from a 32×32 Register File, the ALU performs the operation and the result is written back to the destination register. The three blocks are integrated in the `execution_unit` top module.
 
-The project takes the design from RTL through functional verification and logic synthesis (Cadence Genus, 90 nm standard-cell library) to physical design in Cadence Innovus. Verification and synthesis are complete. The Innovus flow scripts are in the repository and their results are added as each step is run.
+The project takes the design from RTL through functional verification and logic synthesis (Cadence Genus, 90 nm standard-cell library) to physical design in Cadence Innovus. Verification, synthesis and the Innovus flow through post-route are complete. Physical verification and GDSII generation are pending.
 
 ---
 
@@ -35,7 +35,13 @@ The project takes the design from RTL through functional verification and logic 
 | Synthesized cell count | 5373 standard cells |
 | Cell area | 38190.146 µm² |
 | Net area | 0.000 µm² (before placement and routing) |
-| Timing, power, physical design | Pending |
+| Post-route instance count | 5398 |
+| Post-route cell area | 39004.571 µm² |
+| Post-route worst setup slack | +0.014 ns (met) |
+| Post-route worst hold slack | +0.604 ns (met) |
+| Post-route total power | 2.905 mW |
+| Constraint violations at post-route | None |
+| Physical verification, GDSII | Pending |
 
 Details are in [docs/Results.md](docs/Results.md).
 
@@ -84,9 +90,10 @@ Functional verification         complete, 10/10 passed
 Timing constraints (SDC)        complete
 Logic synthesis (Genus)         complete
 Area analysis                   complete
-Gate-level, timing, power       pending
-Physical design (Innovus)       scripts added, results pending
-Post-route analysis             pending
+Gate-level, timing, power       pending (synthesis reports)
+Physical design (Innovus)       complete through post-route
+Post-route analysis             complete (setup, hold, power, area)
+Physical verification           pending
 GDSII                           pending
 ```
 
@@ -178,6 +185,30 @@ The Innovus flow runs from numbered Tcl scripts in `physical_design/scripts/`, i
 
 The Innovus database (`*.enc`, `*.enc.dat`) and temporary tool logs are not committed. The root `.gitignore` excludes them.
 
+### Results
+
+Reports are in `physical_design/reports/`. Cadence Innovus 20.14, slow corner, 10 ns clock.
+
+| Stage | Instances | Cell area (µm²) | Worst setup slack (ns) |
+|-------|-----------|-----------------|------------------------|
+| Synthesis | 5373 | 38190.146 | - |
+| Floorplan | 5373 | 38190.146 | - |
+| Placement | 5275 | 37929.016 | -4.229 |
+| Pre-CTS | - | - | +0.002 |
+| CTS | - | - | +0.004 |
+| Post-CTS | - | - | 0.000 |
+| Routing | - | - | -0.052 |
+| Post-route | 5398 | 39004.571 | +0.014 |
+
+| Post-route item | Result |
+|-----------------|--------|
+| Worst hold slack | +0.604 ns |
+| Total power | 2.905 mW (internal 73.92%, switching 19.79%, leakage 6.28%) |
+| Clock tree | 1 clock, 1024 sinks, 11 clock buffers (174.844 µm²) |
+| Constraint violations | None |
+
+The worst setup path in every report is an input-to-output path from `instruction` to `zero`. The Innovus reports use 1.8 ns input and output delays. The full results are in [docs/Results.md](docs/Results.md).
+
 ---
 
 ## Repository Structure
@@ -207,7 +238,7 @@ Execution-Unit-RTL-to-GDSII/
 │   └── logs/
 ├── physical_design/
 │   ├── scripts/                  00_init_design.tcl ... 09_postroute.tcl, setup.view
-│   ├── reports/
+│   ├── reports/                  20 Innovus reports, floorplan to final
 │   ├── screenshots/
 │   ├── db/                       local only, not committed
 │   └── final/
@@ -217,6 +248,9 @@ Execution-Unit-RTL-to-GDSII/
 │   ├── simulation/               waveforms
 │   ├── synthesis/                synthesis screenshots
 │   └── physical_design/          screenshots used in the documentation
+├── reports/
+│   └── simulation/
+│       └── execution_unit_simulation_transcript.txt
 ├── docs/
 │   ├── Architecture.md
 │   ├── Design_Flow.md
@@ -238,14 +272,15 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 - [x] Synthesis environment setup
 - [x] RTL synthesis
 - [x] Area analysis
-- [x] Gate-level analysis
+- [ ] Gate-level analysis
 - [ ] Timing analysis
 - [ ] Power analysis
-- [ ] Innovus setup (scripts added)
-- [ ] Floorplan
-- [ ] Placement
-- [ ] Clock tree synthesis
-- [ ] Routing
+- [x] Innovus setup
+- [x] Floorplan
+- [x] Placement
+- [x] Clock tree synthesis
+- [x] Routing
+- [x] Post-route timing, power and area
 - [ ] Physical verification
 - [ ] GDSII generation
 
