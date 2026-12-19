@@ -1,0 +1,195 @@
+Using Power View: setup_view.
+Load RC corner of view setup_view
+
+Begin Power Analysis
+
+             0V	    VSS
+           0.9V	    VDD
+
+Begin Processing Timing Library for Power Calculation
+
+Begin Processing Timing Library for Power Calculation
+
+
+
+Begin Processing Power Net/Grid for Power Calculation
+
+Ended Processing Power Net/Grid for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.47MB/3720.57MB/2256.92MB)
+
+Begin Processing Timing Window Data for Power Calculation
+
+CK: assigning clock clk to net clk
+Ended Processing Timing Window Data for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.54MB/3720.57MB/2256.92MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.54MB/3720.57MB/2256.92MB)
+
+Begin Processing Signal Activity
+
+
+Starting Levelizing
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 10%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 20%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 30%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 40%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 50%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 60%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 70%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 80%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 90%
+
+Finished Levelizing
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+
+Starting Activity Propagation
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 10%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 20%
+
+Finished Activity Propagation
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+Ended Processing Signal Activity: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.57MB/3720.57MB/2256.92MB)
+
+Begin Power Computation
+
+      ----------------------------------------------------------
+      # of cell(s) missing both power/leakage table: 0
+      # of cell(s) missing power table: 0
+      # of cell(s) missing leakage table: 0
+      # of MSMV cell(s) missing power_level: 0
+      ----------------------------------------------------------
+
+
+
+Starting Calculating power
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+ ... Calculating switching power
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 10%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 20%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 30%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 40%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 50%
+ ... Calculating internal and leakage power
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 60%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 70%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 80%
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT): 90%
+
+Finished Calculating power
+2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+Ended Power Computation: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.69MB/3720.57MB/2256.92MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.70MB/3720.57MB/2256.92MB)
+
+Ended Power Analysis: (cpu=0:00:00, real=0:00:00, mem(process/total/peak)=1953.70MB/3720.57MB/2256.92MB)
+
+Begin Boundary Leakage Calculation
+Ended Boundary Leakage Calculation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1953.70MB/3720.57MB/2256.92MB)
+Begin Static Power Report Generation
+*----------------------------------------------------------------------------------------
+*	Innovus 20.14-s095_1 (64bit) 04/19/2021 14:41 (Linux 2.6.32-431.11.2.el6.x86_64)
+*	
+*
+* 	Date & Time:	2026-Nov-15 05:34:44 (2026-Nov-15 00:04:44 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: execution_unit
+*
+*	Liberty Libraries used:
+*	        setup_view: /home/install/FOUNDRY/digital/90nm/dig/lib/slow.lib
+*
+*	Parasitic Files used:
+*
+*       Power View : setup_view
+*
+*       User-Defined Activity : N.A.
+*
+*       Activity File: N.A.
+*
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs
+*
+*       report_power
+*
+-----------------------------------------------------------------------------------------
+*
+
+
+
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:        2.14775621 	   73.9244%
+Total Switching Power:       0.57503413 	   19.7923%
+Total Leakage Power:         0.18254952 	    6.2832%
+Total Power:                 2.90533987
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                         1.757     0.06457      0.1013       1.923       66.17
+Macro                                  0           0           0           0           0
+IO                                     0           0           0           0           0
+Combinational                     0.2985      0.2978     0.07887      0.6752       23.24
+Clock (Combinational)            0.09247      0.2126    0.002419      0.3075       10.58
+Clock (Sequential)                     0           0           0           0           0
+-----------------------------------------------------------------------------------------
+Total                              2.148       0.575      0.1825       2.905         100
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       0.9      2.148       0.575      0.1825       2.905         100
+
+
+Clock                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+clk                              0.09247      0.2126    0.002419      0.3075       10.58
+-----------------------------------------------------------------------------------------
+Total                            0.09247      0.2126    0.002419      0.3075       10.58
+-----------------------------------------------------------------------------------------
+Clock: clk
+Clock Period: 0.010000 usec 
+Clock Toggle Rate:   200.0000 Mhz 
+Clock Static Probability:  0.5000
+  
+ 
+ 
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*              Highest Average Power:       CTS_ccl_a_buf_00021 (CLKBUFX12):          0.02863
+*              Highest Leakage Power:                FE_RC_30_0 (ACHCONX2):        0.0003257
+*                Total Cap:      5.14444e-11 F
+*                Total instances in design:  5398
+*                Total instances in design with no power:     0
+*                Total instances in design with no activty:     0
+
+*                Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+ 
+Ended Static Power Report Generation: (cpu=0:00:00, real=0:00:00,
+mem(process/total/peak)=1955.23MB/3720.57MB/2256.92MB)
+
