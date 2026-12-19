@@ -31,7 +31,8 @@ GDSII
 | Timing constraints | SDC | Clock target | `execution_unit.sdc` | `constraints/` | Complete |
 | Logic synthesis | Cadence Genus | `rtl/`, SDC, technology library | Gate-level netlist, reports | `synthesis/` | Complete |
 | Synthesis analysis | - | Synthesis reports | Area, gate-level, timing and power analysis | `docs/Results.md` | Area complete, others pending |
-| Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, final design files | `physical_design/` | Scripts added, results pending |
+| Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, final design files | `physical_design/` | Complete through post-route |
+| Physical verification | Cadence Innovus | Routed design | DRC and connectivity results | `physical_design/reports/` | Pending |
 | GDSII | - | Post-route design | GDSII layout | `physical_design/final/` | Pending |
 
 ## 1. RTL Design and Verification
@@ -58,7 +59,7 @@ set_output_delay 2 -clock clk [all_outputs]
 | Input delay | 2 ns relative to `clk` | All inputs except `clk` |
 | Output delay | 2 ns relative to `clk` | All outputs |
 
-A path from an input port directly to an output port has 10 ns - 2 ns - 2 ns = 6 ns. In this design `instruction` reaches `alu_result` and `zero` through the decoder, the asynchronous register read and the ALU, so this path is checked in the timing report.
+A path from an input port directly to an output port has 10 ns - 2 ns - 2 ns = 6 ns. In this design `instruction` reaches `alu_result` and `zero` through the decoder, the asynchronous register read and the ALU. This is the worst setup path in every Innovus timing report. The Innovus reports use 1.8 ns input and output delays, which gives a 6.4 ns window.
 
 ## 3. Logic Synthesis
 
@@ -125,6 +126,35 @@ The physical design flow runs in Cadence Innovus from numbered Tcl scripts in `p
 | `physical_design/db/` | Innovus database, kept on the local machine only. The folder holds only a `.gitkeep` file |
 | `physical_design/final/` | Final design files and final reports |
 | `images/physical_design/` | The screenshots selected for the README and for `docs/Results.md` |
+
+### Reports
+
+All reports are in `physical_design/reports/`.
+
+| Step | File | Contents |
+|------|------|----------|
+| Floorplan | `floorplan_area.rpt` | Instance count and cell area |
+| Floorplan | `floorplan_gatecount.rpt` | Gate count |
+| Floorplan | `floorplan_density.rpt` | Cell density bins |
+| Placement | `place_area.rpt` | Instance count and cell area |
+| Placement | `place_timing.rpt` | Worst setup path |
+| Placement | `place_power.rpt` | Power estimate |
+| Pre-CTS | `preCTS_timing.rpt` | Worst setup path |
+| Pre-CTS | `preCTS_constraints.rpt` | Constraint violations |
+| CTS | `cts_clock_tree.rpt` | Clock tree structure |
+| CTS | `cts_timing.rpt` | Worst setup path |
+| Post-CTS | `postCTS_timing.rpt` | Worst setup path |
+| Post-CTS | `postCTS_constraints.rpt` | Constraint violations |
+| Routing | `route_timing.rpt` | Worst setup path |
+| Post-route | `postRoute_timing.rpt` | Worst setup path |
+| Post-route | `postRoute_constraints.rpt` | Constraint violations |
+| Final | `final_area.rpt` | Instance count and cell area |
+| Final | `final_setup.rpt` | 20 worst setup paths |
+| Final | `final_hold.rpt` | 20 worst hold paths |
+| Final | `final_power.rpt` | Power estimate |
+| Final | `final_constraints.rpt` | Constraint violations |
+
+The results are summarized in [Results.md](Results.md).
 
 ## 5. Files That Are Not Committed
 
