@@ -13,8 +13,15 @@ This document collects the verification and synthesis results of the Execution U
 | Cell area | 38190.146 µm² |
 | Net area | 0.000 µm² (before placement and routing) |
 | Total area | 38190.146 µm² |
-| Gate-level, timing and power analysis | Pending |
-| Physical design | Scripts added, results pending |
+| Physical design | Placed and routed in Cadence Innovus 20.14 through post-route |
+| Post-route instance count | 5398 |
+| Post-route cell area | 39004.571 µm² |
+| Post-route worst setup slack | +0.014 ns (met) |
+| Post-route worst hold slack | +0.604 ns (met) |
+| Post-route total power | 2.905 mW |
+| Constraint violations at post-route | None |
+| Synthesis gate-level, timing and power analysis | Pending |
+| Physical verification, GDSII | Pending |
 
 ## 1. Functional Verification
 
@@ -239,21 +246,145 @@ Synthesized gate-level schematic of `execution_unit`, mapped to the 90 nm standa
 - The sequential-cell count can be compared with the 32 × 32 = 1,024 bits of the Register File.
 - The input-to-output path from `instruction` to `alu_result` has a 6 ns window under the SDC. Check it in `timing.rpt`.
 
-## 3. Pending Results
+## 3. Physical Design
+
+The design was placed and routed in Cadence Innovus. The reports are in `physical_design/reports/`.
+
+### 3.1 Setup
+
+| Item | Value |
+|------|-------|
+| Tool | Cadence Innovus 20.14-s095_1 |
+| Reports generated | 15 November 2026 |
+| Top module | `execution_unit` |
+| Timing library | `slow.lib` |
+| Analysis view | `setup_view` |
+| Clock | `clk`, 10 ns period (100 MHz) |
+| Input and output delay in the reports | 1.8 ns |
+
+The Innovus reports show input and output delays of 1.8 ns. The synthesis SDC in `constraints/execution_unit.sdc` uses 2 ns.
+
+### 3.2 Area and instance count
+
+| Stage | Instances | Cell area (µm²) | Report |
+|-------|-----------|-----------------|--------|
+| Synthesis (Genus) | 5373 | 38190.146 | `synthesis/reports/area.rpt` |
+| Floorplan | 5373 | 38190.146 | `floorplan_area.rpt` |
+| After placement | 5275 | 37929.016 | `place_area.rpt` |
+| Post-route | 5398 | 39004.571 | `final_area.rpt` |
+
+- Post-route compared with synthesis: +25 instances (+0.47%) and +814.425 µm² (+2.13%).
+- After placement compared with synthesis: -98 instances and -261.130 µm².
+- Gate count at floorplan: 16818 gates, using a gate area of 2.2707 µm² (`floorplan_gatecount.rpt`).
+
+Cell density at floorplan (`floorplan_density.rpt`):
+
+```
+default core: bins with density > 0.750 =  0.00 % ( 0 / 100 )
+bin size: 90 sites by 10 row(s). total 100 bins ( 10 by 10 )
+  density range     #bins    %
+  total                 0   0.00
+```
+
+### 3.3 Setup timing by stage
+
+Worst setup path in each report. Clock period 10 ns.
+
+| Stage | Worst setup slack (ns) | Status | Report |
+|-------|------------------------|--------|--------|
+| After placement | -4.229 | Violated | `place_timing.rpt` |
+| Pre-CTS | +0.002 | Met | `preCTS_timing.rpt` |
+| CTS | +0.004 | Met | `cts_timing.rpt` |
+| Post-CTS | 0.000 | Met | `postCTS_timing.rpt` |
+| Routing | -0.052 | Violated | `route_timing.rpt` |
+| Post-route | +0.014 | Met | `postRoute_timing.rpt` |
+
+In every report the worst setup path runs from an `instruction` input to the `zero` output, through the decoder, the register read and the ALU. It is an input-to-output path, so its time budget is the 10 ns period minus the 1.8 ns input delay and the 1.8 ns output delay, which is 6.4 ns.
+
+### 3.4 Clock tree synthesis
+
+Report: `cts_clock_tree.rpt`
+
+| Item | Value |
+|------|-------|
+| Clock trees | 1 (`clk`) |
+| Sinks | 1024 |
+| Clock buffers | 11 (`CLKBUFX12`) |
+| Clock inverters | 0 |
+| Clock buffer area | 174.844 µm² |
+
+Worst setup slack after CTS is +0.004 ns and after post-CTS is 0.000 ns.
+
+### 3.5 Final timing (post-route)
+
+| Check | Worst slack | Paths reported | Report |
+|-------|-------------|----------------|--------|
+| Setup | +0.014 ns | 20 | `final_setup.rpt` |
+| Hold | +0.604 ns | 20 | `final_hold.rpt` |
+
+- The worst setup path is `instruction[20]` to `zero`. The next worst setup slack is +0.426 ns.
+- The 20 worst setup paths end at `zero`, at the `alu_result` outputs and at Register File flop inputs (`rf_registers_reg[*]/D`).
+- The worst hold path is at `rf_registers_reg[9][18]`, with +0.604 ns.
+
+### 3.6 Constraint violations
+
+The constraint reports list no violating paths at pre-CTS, post-CTS, post-route and final.
+
+| Report | Violations |
+|--------|------------|
+| `preCTS_constraints.rpt` | None |
+| `postCTS_constraints.rpt` | None |
+| `postRoute_constraints.rpt` | None |
+| `final_constraints.rpt` | None |
+
+### 3.7 Power
+
+Power in mW, from `place_power.rpt` and `final_power.rpt`.
+
+| Stage | Total | Internal | Switching | Leakage |
+|-------|-------|----------|-----------|---------|
+| After placement | 2.613 | 2.063 (78.97%) | 0.377 (14.43%) | 0.172 (6.60%) |
+| Post-route (final) | 2.905 | 2.148 (73.92%) | 0.575 (19.79%) | 0.183 (6.28%) |
+
+| Group | After placement | Post-route |
+|-------|-----------------|------------|
+| Sequential | 76.59% | 66.17% |
+| Combinational | 23.41% | 23.24% |
+| Clock | 0.00% | 10.58% |
+
+The power report uses the default switching activity of 0.2 on the primary inputs and the sequential elements, with no activity file. The final report lists no parasitic file.
+
+### 3.8 Notes
+
+- Post-route area is 2.13% above the synthesis area. Part of the difference is the 11 clock buffers (174.844 µm²).
+- Total power rises from 2.613 mW after placement to 2.905 mW post-route. The clock tree accounts for 10.58% of the final figure.
+- Physical verification (DRC, connectivity, LVS) and GDSII generation are pending.
+
+### 3.9 Report index
+
+| Step | Files in `physical_design/reports/` |
+|------|-------------------------------------|
+| Floorplan | `floorplan_area.rpt`, `floorplan_gatecount.rpt`, `floorplan_density.rpt` |
+| Placement | `place_area.rpt`, `place_timing.rpt`, `place_power.rpt` |
+| Pre-CTS | `preCTS_timing.rpt`, `preCTS_constraints.rpt` |
+| CTS | `cts_clock_tree.rpt`, `cts_timing.rpt` |
+| Post-CTS | `postCTS_timing.rpt`, `postCTS_constraints.rpt` |
+| Routing | `route_timing.rpt` |
+| Post-route | `postRoute_timing.rpt`, `postRoute_constraints.rpt` |
+| Final | `final_area.rpt`, `final_setup.rpt`, `final_hold.rpt`, `final_power.rpt`, `final_constraints.rpt` |
+
+## 4. Pending Results
 
 | Result | Source | Status |
 |--------|--------|--------|
 | Gate-level analysis | `synthesis/reports/gates.rpt` | Pending |
-| Timing analysis | `synthesis/reports/timing.rpt` | Pending |
-| Power analysis | `synthesis/reports/power.rpt` | Pending |
-| Floorplan | `physical_design/reports/` | Pending |
-| Placement | `physical_design/reports/` | Pending |
-| Clock tree synthesis | `physical_design/reports/` | Pending |
-| Routing | `physical_design/reports/` | Pending |
-| Post-route timing, power and area | `physical_design/reports/` | Pending |
+| Synthesis timing analysis | `synthesis/reports/timing.rpt` | Pending |
+| Synthesis power analysis | `synthesis/reports/power.rpt` | Pending |
+| Physical verification (DRC, connectivity, LVS) | Innovus | Pending |
+| Screenshots of the physical design steps | `physical_design/screenshots/` | Pending |
 | Final layout (GDSII) | `physical_design/final/` | Pending |
 
-## 4. Where the Results Are Stored
+## 5. Where the Results Are Stored
 
 | Result | Location |
 |--------|----------|
