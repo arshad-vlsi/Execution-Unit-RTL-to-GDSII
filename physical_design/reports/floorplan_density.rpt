@@ -1,0 +1,5 @@
+default core: bins with density > 0.750 =  0.00 % ( 0 / 100 )
+bin size: 90 sites by 10 row(s). total 100 bins ( 10 by 10 )
+  density range     #bins    %
+  total                 0   0.00
+
