@@ -30,7 +30,7 @@ GDSII
 | Functional verification | Cadence Xcelium, SimVision | `rtl/`, `tb/` | Transcript, waveforms | `tb/`, `reports/simulation/`, `images/simulation/` | Complete |
 | Timing constraints | SDC | Clock target | `execution_unit.sdc` | `constraints/` | Complete |
 | Logic synthesis | Cadence Genus | `rtl/`, SDC, technology library | Gate-level netlist, reports | `synthesis/` | Complete |
-| Synthesis analysis | - | Synthesis reports | Area, gate-level, timing and power analysis | `docs/Results.md` | Area complete, others pending |
+| Synthesis analysis | - | Synthesis reports | Area, gate-level, timing and power analysis | `docs/Results.md` | Complete |
 | Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, final design files | `physical_design/` | Complete through post-route |
 | Physical verification | Cadence Innovus | Routed design | DRC and connectivity results | `physical_design/reports/` | Pending |
 | GDSII | - | Post-route design | GDSII layout | `physical_design/final/` | Pending |
