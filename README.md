@@ -90,7 +90,7 @@ Functional verification         complete, 10/10 passed
 Timing constraints (SDC)        complete
 Logic synthesis (Genus)         complete
 Area analysis                   complete
-Gate-level, timing, power       pending (synthesis reports)
+Gate-level, timing, power       complete (synthesis reports)
 Physical design (Innovus)       complete through post-route
 Post-route analysis             complete (setup, hold, power, area)
 Physical verification           pending
@@ -151,7 +151,7 @@ The full results, the module waveforms and the transcript are in [docs/Results.m
 | Net area | 0.000 µm² |
 | Total area | 38190.146 µm² |
 
-Net area is zero because no placement or routing exists yet. The area report is analyzed in [docs/Results.md](docs/Results.md). Gate-level, timing and power analysis are pending.
+Net area is zero because no placement or routing exists yet. The area report is analyzed in [docs/Results.md](docs/Results.md). The gates, timing and power reports are in `synthesis/reports/`.
 
 ![Gate-level schematic](images/synthesis/genus_gate_level_schematic.png)
 
@@ -293,9 +293,9 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 - [x] Synthesis environment setup
 - [x] RTL synthesis
 - [x] Area analysis
-- [ ] Gate-level analysis
-- [ ] Timing analysis
-- [ ] Power analysis
+- [x] Gate-level analysis
+- [x] Timing analysis
+- [x] Power analysis
 - [x] Innovus setup
 - [x] Floorplan
 - [x] Placement
