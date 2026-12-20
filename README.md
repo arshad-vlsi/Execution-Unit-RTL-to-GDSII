@@ -209,6 +209,27 @@ Reports are in `physical_design/reports/`. Cadence Innovus 20.14, slow corner, 1
 
 The worst setup path in every report is an input-to-output path from `instruction` to `zero`. The Innovus reports use 1.8 ns input and output delays. The full results are in [docs/Results.md](docs/Results.md).
 
+
+### Screenshots
+
+Innovus GUI screenshots. All ten stages are in [docs/Results.md](docs/Results.md).
+
+**Floorplan**
+
+![Floorplan](physical_design/screenshots/01_floorplan.png)
+
+**Power plan**
+
+![Power plan](physical_design/screenshots/03_powerplan.png)
+
+**Clock tree synthesis**
+
+![Clock tree synthesis](physical_design/screenshots/06_cts.png)
+
+**Final design**
+
+![Final design](physical_design/screenshots/09_final.png)
+
 ---
 
 ## Repository Structure
@@ -239,7 +260,7 @@ Execution-Unit-RTL-to-GDSII/
 ├── physical_design/
 │   ├── scripts/                  00_init_design.tcl ... 09_postroute.tcl, setup.view
 │   ├── reports/                  20 Innovus reports, floorplan to final
-│   ├── screenshots/
+│   ├── screenshots/              10 Innovus layout screenshots
 │   ├── db/                       local only, not committed
 │   └── final/
 ├── images/
