@@ -122,10 +122,10 @@ The physical design flow runs in Cadence Innovus from numbered Tcl scripts in `p
 |--------|----------|
 | `physical_design/scripts/` | Innovus Tcl scripts and `setup.view` |
 | `physical_design/reports/` | Reports written by each step |
-| `physical_design/screenshots/` | Screenshots from the Innovus GUI, one set per step |
+| `physical_design/screenshots/` | Screenshots from the Innovus GUI, one for each stage. The README and `docs/Results.md` link to this folder |
 | `physical_design/db/` | Innovus database, kept on the local machine only. The folder holds only a `.gitkeep` file |
 | `physical_design/final/` | Final design files and final reports |
-| `images/physical_design/` | The screenshots selected for the README and for `docs/Results.md` |
+| `images/physical_design/` | Cropped versions of selected screenshots, if needed |
 
 ### Reports
 
