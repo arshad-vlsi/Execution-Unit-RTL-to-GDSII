@@ -20,7 +20,7 @@ This document collects the verification and synthesis results of the Execution U
 | Post-route worst hold slack | +0.604 ns (met) |
 | Post-route total power | 2.905 mW |
 | Constraint violations at post-route | None |
-| Synthesis gate-level, timing and power analysis | Pending |
+| Synthesis gates, timing and power reports | In `synthesis/reports/` |
 | Physical verification, GDSII | Pending |
 
 ## 1. Functional Verification
@@ -240,7 +240,7 @@ This is a pre-layout figure and is revisited after physical design.
 
 Synthesized gate-level schematic of `execution_unit`, mapped to the 90 nm standard-cell library.
 
-### 2.4 Items to check in the remaining analysis
+### 2.4 Cross-checks with the other synthesis reports
 
 - The total instance count in `gates.rpt` should match the 5373 cells in the area report.
 - The sequential-cell count can be compared with the 32 × 32 = 1,024 bits of the Register File.
@@ -360,7 +360,71 @@ The power report uses the default switching activity of 0.2 on the primary input
 - Total power rises from 2.613 mW after placement to 2.905 mW post-route. The clock tree accounts for 10.58% of the final figure.
 - Physical verification (DRC, connectivity, LVS) and GDSII generation are pending.
 
-### 3.9 Report index
+### 3.9 Layout screenshots
+
+Screenshots from the Innovus GUI, one for each stage. They show the saved Innovus database of the stage. The files are in `physical_design/screenshots/`.
+
+#### Floorplan
+
+![Floorplan](../physical_design/screenshots/01_floorplan.png)
+
+Die boundary and core area with the standard cell rows.
+
+#### IO pins
+
+![IO pins](../physical_design/screenshots/02_io.png)
+
+IO pins placed on all four sides of the die boundary.
+
+#### Power plan
+
+![Power plan](../physical_design/screenshots/03_powerplan.png)
+
+Power rings, vertical stripes and standard cell power rails.
+
+#### Placement
+
+![Placement](../physical_design/screenshots/04_placement.png)
+
+Standard cells placed in the core area.
+
+#### Pre-CTS
+
+![Pre-CTS](../physical_design/screenshots/05_preCTS.png)
+
+Design at the pre-CTS stage.
+
+#### Clock tree synthesis
+
+![Clock tree synthesis](../physical_design/screenshots/06_cts.png)
+
+Design after clock tree synthesis.
+
+#### Post-CTS
+
+![Post-CTS](../physical_design/screenshots/07_postCTS.png)
+
+Design at the post-CTS stage.
+
+#### Routing
+
+![Routing](../physical_design/screenshots/08_Routing.png)
+
+Design after routing.
+
+#### Final design
+
+![Final design](../physical_design/screenshots/09_final.png)
+
+Final routed design, full view.
+
+#### Final design, zoomed
+
+![Final design, zoomed](../physical_design/screenshots/10_final_zoom.png)
+
+Zoomed view of the final design with instance and net names, for example the Register File flops `rf_registers_reg`.
+
+### 3.10 Report index
 
 | Step | Files in `physical_design/reports/` |
 |------|-------------------------------------|
@@ -377,11 +441,7 @@ The power report uses the default switching activity of 0.2 on the primary input
 
 | Result | Source | Status |
 |--------|--------|--------|
-| Gate-level analysis | `synthesis/reports/gates.rpt` | Pending |
-| Synthesis timing analysis | `synthesis/reports/timing.rpt` | Pending |
-| Synthesis power analysis | `synthesis/reports/power.rpt` | Pending |
 | Physical verification (DRC, connectivity, LVS) | Innovus | Pending |
-| Screenshots of the physical design steps | `physical_design/screenshots/` | Pending |
 | Final layout (GDSII) | `physical_design/final/` | Pending |
 
 ## 5. Where the Results Are Stored
@@ -393,5 +453,5 @@ The power report uses the default switching activity of 0.2 on the primary input
 | Synthesis reports and netlist | `synthesis/reports/`, `synthesis/netlist/` |
 | Synthesis screenshots | `images/synthesis/` |
 | Physical design reports | `physical_design/reports/` |
-| Physical design screenshots | `physical_design/screenshots/`, `images/physical_design/` |
+| Physical design screenshots | `physical_design/screenshots/` |
 | Final design files | `physical_design/final/` |
