@@ -16,7 +16,7 @@ This document collects the verification and synthesis results of the Execution U
 | Physical design | Placed and routed in Cadence Innovus 20.14 through post-route |
 | Post-route instance count | 5398 |
 | Post-route cell area | 39004.571 µm² |
-| Post-route worst setup slack | +0.014 ns (met) |
+| Post-route worst setup slack | +0.053 ns (met) |
 | Post-route worst hold slack | +0.604 ns (met) |
 | Post-route total power | 2.905 mW |
 | Constraint violations at post-route | None |
