@@ -21,9 +21,9 @@ Sign-off STA                Cadence Tempus (setup, hold, constraints)
     |
 Final Power & Area          Cadence Innovus
     |
-Sign-off Exports            GDSII, SPEF parasitics, LVS netlist (Innovus)
+Physical Verification       DRC and connectivity checks (Cadence Innovus)
     |
-Physical Verification       DRC, connectivity, LVS (pending)
+Sign-off Exports            GDSII, SPEF parasitics, LVS netlist (Cadence Innovus)
 ```
 
 ## Stages
@@ -37,8 +37,8 @@ Physical Verification       DRC, connectivity, LVS (pending)
 | Synthesis analysis | - | Synthesis reports | Area, gate-level, timing and power analysis | `docs/Results.md` | Complete |
 | Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, scripts | `physical_design/` | Complete |
 | Sign-off STA | Cadence Tempus | Post-route netlist, SDC, libraries | Final setup, hold and constraint reports | `physical_design/reports/` | Complete |
+| Physical verification | Cadence Innovus | Routed design | DRC and connectivity results | `physical_design/reports/` | Complete |
 | Sign-off exports | Cadence Innovus | Post-route design | `execution_unit.gds`, `execution_unit.spef`, `execution_unit_lvs.v` | `physical_design/results/` | Complete |
-| Physical verification | Cadence Innovus | Routed design | DRC and connectivity results | `physical_design/reports/` | Pending |
 
 ## 1. RTL Design and Verification
 
