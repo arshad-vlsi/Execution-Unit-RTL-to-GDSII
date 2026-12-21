@@ -10,7 +10,7 @@
 
 ![Verification](https://img.shields.io/badge/Functional%20Verification-10%2F10%20Passed-2ea44f?style=flat-square)
 ![Synthesis](https://img.shields.io/badge/RTL%20Synthesis-Complete-2ea44f?style=flat-square)
-![Physical Design](https://img.shields.io/badge/Physical%20Design-Post--Route%20%26%20STA%20Complete-2ea44f?style=flat-square)
+![Physical Design](https://img.shields.io/badge/Physical%20Design-RTL--to--GDSII%20Complete-2ea44f?style=flat-square)
 
 RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction Decoder, Register File and ALU) with Verilog HDL, Cadence Xcelium, Cadence Genus, Cadence Innovus and Cadence Tempus.
 
@@ -22,7 +22,7 @@ RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction De
 
 The design is a 32-bit processor execution unit. A 32-bit instruction is decoded, the operands are read from a 32×32 Register File, the ALU performs the operation and the result is written back to the destination register. The three blocks are integrated in the `execution_unit` top module.
 
-The project takes the design from RTL through functional verification and logic synthesis (Cadence Genus, 90 nm standard-cell library) to physical design in Cadence Innovus and sign-off static timing analysis in Cadence Tempus. Verification, synthesis, the Innovus flow through post-route, and sign-off STA are complete. Physical verification and GDSII generation are pending.
+The project takes the design from RTL through functional verification and logic synthesis (Cadence Genus, 90 nm standard-cell library) to physical design in Cadence Innovus, sign-off static timing analysis in Cadence Tempus, physical verification, and final GDSII/SPEF/LVS netlist export.
 
 ---
 
@@ -43,7 +43,8 @@ The project takes the design from RTL through functional verification and logic 
 | Final sign-off hold slack (Tempus) | +0.409 ns (met) |
 | Final total power (Innovus) | 2.892 mW |
 | Constraint violations (post-route & sign-off) | None |
-| Physical verification, GDSII | Pending |
+| Physical verification (DRC, connectivity) | Complete |
+| Sign-off exports (GDSII, SPEF, LVS netlist) | Complete (`physical_design/results/`) |
 
 Details are in [docs/Results.md](docs/Results.md).
 
@@ -89,15 +90,15 @@ The instruction format and the opcode table are in [docs/Architecture.md](docs/A
 ```
 RTL design                      complete
 Functional verification         complete, 10/10 passed
-Timing constraints (SDC)        complete
+Timing constraints (SDC)        complete (100 MHz, 1.8 ns I/O delay)
 Logic synthesis (Genus)         complete
 Area analysis                   complete
 Gate-level, timing, power       complete (synthesis reports)
-Physical design (Innovus)       complete through post-route
+Physical design (Innovus)       complete (floorplan through post-route)
 Sign-off STA (Tempus)           complete (setup, hold, constraints)
 Final power & area analysis     complete (Innovus)
-Physical verification           pending
-GDSII                           pending
+Physical verification           complete (DRC, connectivity)
+Sign-off exports                complete (GDSII, SPEF, LVS netlist)
 ```
 
 The stages, tools, inputs and outputs are described in [docs/Design_Flow.md](docs/Design_Flow.md).
@@ -132,7 +133,7 @@ The Execution Unit testbench loads R1 = 10, R2 = 20, R4 = 15, R5 = 3, R6 = 1, R7
 
 ![Execution Unit, all operations](images/simulation/execution_unit_all_operations_waveform.png)
 
-The full results, the module waveforms and the transcript are in [docs/Results.md](docs/Results.md). The transcript is also saved in `reports/simulation/`.
+The full results, module waveforms, and simulation transcript are in [docs/Results.md](docs/Results.md).
 
 ---
 
@@ -143,7 +144,7 @@ The full results, the module waveforms and the transcript are in [docs/Results.m
 | Tool | Cadence Genus |
 | Top module | `execution_unit` |
 | Technology library | 90 nm standard-cell library (`slow.lib`), slow corner |
-| Constraints | `constraints/execution_unit.sdc`: 10 ns clock, 2 ns input delay, 2 ns output delay |
+| Constraints | `constraints/execution_unit.sdc`: 10 ns clock, 1.8 ns input delay, 1.8 ns output delay |
 | Script | `synthesis/scripts/run_genus.tcl` |
 | Netlist | `synthesis/netlist/execution_unit_syn.v` |
 
@@ -156,7 +157,7 @@ The full results, the module waveforms and the transcript are in [docs/Results.m
 
 Net area is zero because no placement or routing exists yet. The area report is analyzed in [docs/Results.md](docs/Results.md). The gates, timing and power reports are in `synthesis/reports/`.
 
-![Gate-level schematic](images/synthesis/genus_gate_level_schematic.png)
+![Gate-level schematic](synthesis/screenshots/genus_gate_level_schematic.png)
 
 ---
 
@@ -180,11 +181,10 @@ The Innovus flow runs from numbered Tcl scripts in `physical_design/scripts/`, i
 
 | Folder | Contents |
 |--------|----------|
-| `physical_design/scripts/` | Innovus scripts |
+| `physical_design/scripts/` | Innovus scripts and `setup.view` |
 | `physical_design/reports/` | Reports from each step (Innovus and Tempus) |
 | `physical_design/screenshots/` | Innovus GUI screenshots |
-| `physical_design/db/` | Innovus database. Local only, not committed |
-| `physical_design/final/` | Final design files and reports |
+| `physical_design/results/` | Final sign-off outputs (`execution_unit.gds`, `execution_unit.spef`, `execution_unit_lvs.v`) |
 
 The Innovus database (`*.enc`, `*.enc.dat`) and temporary tool logs are not committed. The root `.gitignore` excludes them.
 
@@ -211,8 +211,10 @@ Reports are in `physical_design/reports/`. Cadence Innovus 20.14 and Cadence Tem
 | Total power (Innovus) | 2.892 mW (internal 74.17%, switching 19.52%, leakage 6.31%) |
 | Clock tree | 1 clock, 1024 sinks, 11 clock buffers (174.844 µm²) |
 | Constraint violations | None |
+| Physical verification | Complete (DRC, connectivity) |
+| Sign-off exports | `execution_unit.gds`, `execution_unit.spef`, `execution_unit_lvs.v` |
 
-The worst setup path in every report is an input-to-output path from `instruction` to `zero`. The Innovus and Tempus reports use 1.8 ns input and output delays. The full results are in [docs/Results.md](docs/Results.md).
+The worst setup path in every report is an input-to-output path from `instruction` to `zero` (6.4 ns budget with 1.8 ns input and output delays). The full results are in [docs/Results.md](docs/Results.md).
 
 ### Screenshots
 
@@ -259,23 +261,20 @@ Execution-Unit-RTL-to-GDSII/
 │   ├── reports/                  area, gates, timing, power
 │   ├── netlist/
 │   │   └── execution_unit_syn.v
-│   ├── database/
-│   └── logs/
+│   └── screenshots/
+│       └── genus_gate_level_schematic.png
 ├── physical_design/
 │   ├── scripts/                  00_init_design.tcl ... 09_postroute.tcl, setup.view
 │   ├── reports/                  Innovus & Tempus reports, floorplan to final
 │   ├── screenshots/              10 Innovus layout screenshots
-│   ├── db/                       local only, not committed
-│   └── final/
+│   └── results/
+│       ├── execution_unit.gds
+│       ├── execution_unit.spef
+│       └── execution_unit_lvs.v
 ├── images/
 │   ├── architecture/
 │   │   └── architecture.svg
-│   ├── simulation/               waveforms
-│   ├── synthesis/                synthesis screenshots
-│   └── physical_design/          screenshots used in the documentation
-├── reports/
-│   └── simulation/
-│       └── execution_unit_simulation_transcript.txt
+│   └── simulation/               waveforms
 ├── docs/
 │   ├── Architecture.md
 │   ├── Design_Flow.md
@@ -284,8 +283,6 @@ Execution-Unit-RTL-to-GDSII/
 ├── LICENSE
 └── .gitignore
 ```
-
-Empty folders contain a `.gitkeep` file so that Git keeps them.
 
 ---
 
@@ -307,8 +304,8 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 - [x] Routing
 - [x] Post-route timing, power and area
 - [x] Sign-off STA (Cadence Tempus)
-- [ ] Physical verification
-- [ ] GDSII generation
+- [x] Physical verification (DRC, connectivity)
+- [x] Sign-off exports (GDSII, SPEF parasitics, LVS netlist)
 
 ---
 
@@ -330,7 +327,7 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 | Cadence Xcelium, SimVision | Simulation and waveforms |
 | Synopsys Design Constraints (SDC) | Timing constraints |
 | Cadence Genus | Logic synthesis |
-| Cadence Innovus | Physical design and power analysis |
+| Cadence Innovus | Physical design, power analysis, physical verification, and GDSII/SPEF/LVS export |
 | Cadence Tempus | Sign-off static timing analysis (STA) |
 | 90 nm standard-cell library (`slow.lib`) | Target technology, provided by the lab |
 
