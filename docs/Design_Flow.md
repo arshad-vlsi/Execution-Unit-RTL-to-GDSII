@@ -9,11 +9,11 @@ RTL Design                  Verilog HDL
     |
 Functional Verification     Cadence Xcelium, SimVision
     |
-Timing Constraints          SDC
+Timing Constraints          SDC (100 MHz, 1.8 ns I/O delay)
     |
 Logic Synthesis             Cadence Genus, 90 nm standard-cell library
     |
-Synthesis Analysis          area, gates, timing, power reports
+Synthesis Analysis          Area, gates, timing, power reports, schematic
     |
 Physical Design             Cadence Innovus (floorplan through post-route)
     |
@@ -21,9 +21,9 @@ Sign-off STA                Cadence Tempus (setup, hold, constraints)
     |
 Final Power & Area          Cadence Innovus
     |
-Physical Verification       DRC, connectivity, LVS (pending)
+Sign-off Exports            GDSII, SPEF parasitics, LVS netlist (Innovus)
     |
-GDSII                       Layout export (pending)
+Physical Verification       DRC, connectivity, LVS (pending)
 ```
 
 ## Stages
@@ -31,14 +31,14 @@ GDSII                       Layout export (pending)
 | Stage | Tool | Input | Output | Location | Status |
 |-------|------|-------|--------|----------|--------|
 | RTL design | Verilog HDL | Specification | RTL modules | `rtl/` | Complete |
-| Functional verification | Cadence Xcelium, SimVision | `rtl/`, `tb/` | Transcript, waveforms | `tb/`, `reports/simulation/`, `images/simulation/` | Complete |
+| Functional verification | Cadence Xcelium, SimVision | `rtl/`, `tb/` | Transcript, waveforms | `tb/`, `images/simulation/` | Complete |
 | Timing constraints | SDC | Clock target | `execution_unit.sdc` | `constraints/` | Complete |
-| Logic synthesis | Cadence Genus | `rtl/`, SDC, technology library | Gate-level netlist, reports | `synthesis/` | Complete |
+| Logic synthesis | Cadence Genus | `rtl/`, SDC, technology library | Gate-level netlist, reports, schematic | `synthesis/` | Complete |
 | Synthesis analysis | - | Synthesis reports | Area, gate-level, timing and power analysis | `docs/Results.md` | Complete |
-| Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, final design files | `physical_design/` | Complete through post-route |
+| Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, scripts | `physical_design/` | Complete |
 | Sign-off STA | Cadence Tempus | Post-route netlist, SDC, libraries | Final setup, hold and constraint reports | `physical_design/reports/` | Complete |
+| Sign-off exports | Cadence Innovus | Post-route design | `execution_unit.gds`, `execution_unit.spef`, `execution_unit_lvs.v` | `physical_design/results/` | Complete |
 | Physical verification | Cadence Innovus | Routed design | DRC and connectivity results | `physical_design/reports/` | Pending |
-| GDSII | - | Post-route design | GDSII layout | `physical_design/final/` | Pending |
 
 ## 1. RTL Design and Verification
 
@@ -53,18 +53,20 @@ File: `constraints/execution_unit.sdc`
 ```tcl
 create_clock -name clk -period 10 [get_ports clk]
 
-set_input_delay 2 -clock clk [remove_from_collection [all_inputs] [get_ports clk]]
+set_input_delay 1.8 -clock clk \
+    [remove_from_collection [all_inputs] [get_ports clk]]
 
-set_output_delay 2 -clock clk [all_outputs]
+set_output_delay 1.8 -clock clk \
+    [all_outputs]
 ```
 
 | Constraint | Value | Applied to |
 |------------|-------|------------|
 | Clock | `clk`, 10 ns period (100 MHz) | Port `clk` |
-| Input delay | 2 ns relative to `clk` | All inputs except `clk` |
-| Output delay | 2 ns relative to `clk` | All outputs |
+| Input delay | 1.8 ns relative to `clk` | All inputs except `clk` |
+| Output delay | 1.8 ns relative to `clk` | All outputs |
 
-A path from an input port directly to an output port has 10 ns - 2 ns - 2 ns = 6 ns. In this design `instruction` reaches `alu_result` and `zero` through the decoder, the asynchronous register read and the ALU. This is the worst setup path in every Innovus and Tempus timing report. The Innovus and Tempus reports use 1.8 ns input and output delays, which gives a 6.4 ns window.
+A path from an input port directly to an output port has 10 ns - 1.8 ns - 1.8 ns = 6.4 ns. In this design `instruction` reaches `alu_result` and `zero` through the decoder, the asynchronous register read and the ALU. This is the worst setup path in every Innovus and Tempus timing report.
 
 ## 3. Logic Synthesis
 
@@ -100,6 +102,7 @@ Outputs:
 | Timing report | `synthesis/reports/timing.rpt` |
 | Power report | `synthesis/reports/power.rpt` |
 | Gate-level netlist | `synthesis/netlist/execution_unit_syn.v` |
+| Gate-level schematic | `synthesis/screenshots/genus_gate_level_schematic.png` |
 
 The technology library belongs to the lab environment and is not stored in the repository. The script uses absolute paths from the lab workstation, so the paths need adjusting to run elsewhere.
 
@@ -128,9 +131,7 @@ The physical design flow runs in Cadence Innovus 20.14 from numbered Tcl scripts
 | `physical_design/scripts/` | Innovus Tcl scripts and `setup.view` |
 | `physical_design/reports/` | Reports written by each stage (Innovus and Tempus) |
 | `physical_design/screenshots/` | Screenshots from the Innovus GUI, one for each stage. The README and `docs/Results.md` link to this folder |
-| `physical_design/db/` | Innovus database, kept on the local machine only. The folder holds only a `.gitkeep` file |
-| `physical_design/final/` | Final design files and final reports |
-| `images/physical_design/` | Cropped versions of selected screenshots, if needed |
+| `physical_design/results/` | Final post-route sign-off outputs: `execution_unit.gds` (GDSII layout), `execution_unit.spef` (extracted RC parasitics), and `execution_unit_lvs.v` (post-route LVS netlist with PG pins) |
 
 ### Reports
 
@@ -178,10 +179,9 @@ The root `.gitignore` excludes these. Report files (`*.rpt`) are committed.
 rtl/               RTL source
 tb/                Testbenches
 constraints/       SDC constraints
-synthesis/         Genus script, reports, netlist
-physical_design/   Innovus scripts, Innovus & Tempus reports, screenshots, final files
-images/            Diagrams and screenshots
-reports/           Simulation transcript
+synthesis/         Genus script, reports, netlist, schematic screenshot
+physical_design/   Innovus scripts, Innovus & Tempus reports, screenshots, results (GDSII, SPEF, LVS netlist)
+images/            Architecture diagrams and simulation waveforms
 docs/              Architecture, design flow, results
 ```
 
