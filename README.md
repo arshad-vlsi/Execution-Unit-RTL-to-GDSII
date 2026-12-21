@@ -37,7 +37,7 @@ The project takes the design from RTL through functional verification and logic 
 | Net area | 0.000 µm² (before placement and routing) |
 | Post-route instance count | 5398 |
 | Post-route cell area | 39004.571 µm² |
-| Post-route worst setup slack | +0.014 ns (met) |
+| Post-route worst setup slack | +0.053 ns (met) |
 | Post-route worst hold slack | +0.604 ns (met) |
 | Post-route total power | 2.905 mW |
 | Constraint violations at post-route | None |
@@ -198,7 +198,7 @@ Reports are in `physical_design/reports/`. Cadence Innovus 20.14, slow corner, 1
 | CTS | - | - | +0.004 |
 | Post-CTS | - | - | 0.000 |
 | Routing | - | - | -0.052 |
-| Post-route | 5398 | 39004.571 | +0.014 |
+| Post-route | 5398 | 39004.571 | +0.053 |
 
 | Post-route item | Result |
 |-----------------|--------|
