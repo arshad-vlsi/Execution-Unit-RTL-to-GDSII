@@ -15,11 +15,15 @@ Logic Synthesis             Cadence Genus, 90 nm standard-cell library
     |
 Synthesis Analysis          area, gates, timing, power reports
     |
-Physical Design             Cadence Innovus
+Physical Design             Cadence Innovus (floorplan through post-route)
     |
-Post-Route Analysis
+Sign-off STA                Cadence Tempus (setup, hold, constraints)
     |
-GDSII
+Final Power & Area          Cadence Innovus
+    |
+Physical Verification       DRC, connectivity, LVS (pending)
+    |
+GDSII                       Layout export (pending)
 ```
 
 ## Stages
@@ -32,6 +36,7 @@ GDSII
 | Logic synthesis | Cadence Genus | `rtl/`, SDC, technology library | Gate-level netlist, reports | `synthesis/` | Complete |
 | Synthesis analysis | - | Synthesis reports | Area, gate-level, timing and power analysis | `docs/Results.md` | Complete |
 | Physical design | Cadence Innovus | Gate-level netlist, SDC, libraries | Reports, screenshots, final design files | `physical_design/` | Complete through post-route |
+| Sign-off STA | Cadence Tempus | Post-route netlist, SDC, libraries | Final setup, hold and constraint reports | `physical_design/reports/` | Complete |
 | Physical verification | Cadence Innovus | Routed design | DRC and connectivity results | `physical_design/reports/` | Pending |
 | GDSII | - | Post-route design | GDSII layout | `physical_design/final/` | Pending |
 
@@ -59,7 +64,7 @@ set_output_delay 2 -clock clk [all_outputs]
 | Input delay | 2 ns relative to `clk` | All inputs except `clk` |
 | Output delay | 2 ns relative to `clk` | All outputs |
 
-A path from an input port directly to an output port has 10 ns - 2 ns - 2 ns = 6 ns. In this design `instruction` reaches `alu_result` and `zero` through the decoder, the asynchronous register read and the ALU. This is the worst setup path in every Innovus timing report. The Innovus reports use 1.8 ns input and output delays, which gives a 6.4 ns window.
+A path from an input port directly to an output port has 10 ns - 2 ns - 2 ns = 6 ns. In this design `instruction` reaches `alu_result` and `zero` through the decoder, the asynchronous register read and the ALU. This is the worst setup path in every Innovus and Tempus timing report. The Innovus and Tempus reports use 1.8 ns input and output delays, which gives a 6.4 ns window.
 
 ## 3. Logic Synthesis
 
@@ -98,9 +103,9 @@ Outputs:
 
 The technology library belongs to the lab environment and is not stored in the repository. The script uses absolute paths from the lab workstation, so the paths need adjusting to run elsewhere.
 
-## 4. Physical Design
+## 4. Physical Design & Sign-off STA
 
-The physical design flow runs in Cadence Innovus from numbered Tcl scripts in `physical_design/scripts/`. The scripts are run in numeric order.
+The physical design flow runs in Cadence Innovus 20.14 from numbered Tcl scripts in `physical_design/scripts/`, executed in numeric order. Sign-off static timing analysis (setup, hold and constraint checks) is run in Cadence Tempus 22.11 on the post-route design.
 
 | Script | Step | Purpose |
 |--------|------|---------|
@@ -121,7 +126,7 @@ The physical design flow runs in Cadence Innovus from numbered Tcl scripts in `p
 | Folder | Contents |
 |--------|----------|
 | `physical_design/scripts/` | Innovus Tcl scripts and `setup.view` |
-| `physical_design/reports/` | Reports written by each step |
+| `physical_design/reports/` | Reports written by each stage (Innovus and Tempus) |
 | `physical_design/screenshots/` | Screenshots from the Innovus GUI, one for each stage. The README and `docs/Results.md` link to this folder |
 | `physical_design/db/` | Innovus database, kept on the local machine only. The folder holds only a `.gitkeep` file |
 | `physical_design/final/` | Final design files and final reports |
@@ -131,28 +136,28 @@ The physical design flow runs in Cadence Innovus from numbered Tcl scripts in `p
 
 All reports are in `physical_design/reports/`.
 
-| Step | File | Contents |
-|------|------|----------|
-| Floorplan | `floorplan_area.rpt` | Instance count and cell area |
-| Floorplan | `floorplan_gatecount.rpt` | Gate count |
-| Floorplan | `floorplan_density.rpt` | Cell density bins |
-| Placement | `place_area.rpt` | Instance count and cell area |
-| Placement | `place_timing.rpt` | Worst setup path |
-| Placement | `place_power.rpt` | Power estimate |
-| Pre-CTS | `preCTS_timing.rpt` | Worst setup path |
-| Pre-CTS | `preCTS_constraints.rpt` | Constraint violations |
-| CTS | `cts_clock_tree.rpt` | Clock tree structure |
-| CTS | `cts_timing.rpt` | Worst setup path |
-| Post-CTS | `postCTS_timing.rpt` | Worst setup path |
-| Post-CTS | `postCTS_constraints.rpt` | Constraint violations |
-| Routing | `route_timing.rpt` | Worst setup path |
-| Post-route | `postRoute_timing.rpt` | Worst setup path |
-| Post-route | `postRoute_constraints.rpt` | Constraint violations |
-| Final | `final_area.rpt` | Instance count and cell area |
-| Final | `final_setup.rpt` | 20 worst setup paths |
-| Final | `final_hold.rpt` | 20 worst hold paths |
-| Final | `final_power.rpt` | Power estimate |
-| Final | `final_constraints.rpt` | Constraint violations |
+| Step | Tool | File | Contents |
+|------|------|------|----------|
+| Floorplan | Innovus | `floorplan_area.rpt` | Instance count and cell area |
+| Floorplan | Innovus | `floorplan_gatecount.rpt` | Gate count |
+| Floorplan | Innovus | `floorplan_density.rpt` | Cell density bins |
+| Placement | Innovus | `place_area.rpt` | Instance count and cell area |
+| Placement | Innovus | `place_timing.rpt` | Worst setup path |
+| Placement | Innovus | `place_power.rpt` | Power estimate |
+| Pre-CTS | Innovus | `preCTS_timing.rpt` | Worst setup path |
+| Pre-CTS | Innovus | `preCTS_constraints.rpt` | Constraint violations |
+| CTS | Innovus | `cts_clock_tree.rpt` | Clock tree structure |
+| CTS | Innovus | `cts_timing.rpt` | Worst setup path |
+| Post-CTS | Innovus | `postCTS_timing.rpt` | Worst setup path |
+| Post-CTS | Innovus | `postCTS_constraints.rpt` | Constraint violations |
+| Routing | Innovus | `route_timing.rpt` | Worst setup path |
+| Post-route | Innovus | `postRoute_timing.rpt` | Worst setup path |
+| Post-route | Innovus | `postRoute_constraints.rpt` | Constraint violations |
+| Final | Innovus | `final_area.rpt` | Final instance count and cell area |
+| Final | Innovus | `final_power.rpt` | Final power estimate |
+| Final STA | Tempus | `final_setup.rpt` | 20 worst setup paths |
+| Final STA | Tempus | `final_hold.rpt` | 20 worst hold paths |
+| Final STA | Tempus | `final_constraints.rpt` | Sign-off constraint violations |
 
 The results are summarized in [Results.md](Results.md).
 
@@ -174,7 +179,7 @@ rtl/               RTL source
 tb/                Testbenches
 constraints/       SDC constraints
 synthesis/         Genus script, reports, netlist
-physical_design/   Innovus scripts, reports, screenshots, final files
+physical_design/   Innovus scripts, Innovus & Tempus reports, screenshots, final files
 images/            Diagrams and screenshots
 reports/           Simulation transcript
 docs/              Architecture, design flow, results
