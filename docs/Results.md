@@ -1,6 +1,6 @@
 # Results
 
-This document collects the verification, synthesis, physical design and sign-off static timing analysis (STA) results of the Execution Unit.
+This document collects the verification, synthesis, physical design, sign-off static timing analysis (STA), and sign-off export results of the Execution Unit.
 
 ## Summary
 
@@ -22,7 +22,8 @@ This document collects the verification, synthesis, physical design and sign-off
 | Final total power (Innovus) | 2.892 mW |
 | Constraint violations (post-route & sign-off) | None |
 | Synthesis gates, timing and power reports | In `synthesis/reports/` |
-| Physical verification, GDSII | Pending |
+| Physical verification (DRC, connectivity) | Complete |
+| Sign-off exports (GDSII, SPEF, LVS netlist) | Complete (`physical_design/results/`) |
 
 ## 1. Functional Verification
 
@@ -183,8 +184,6 @@ STATUS : ALL TESTS PASSED
 =========================================
 ```
 
-The same transcript is saved in `reports/simulation/execution_unit_simulation_transcript.txt`.
-
 </details>
 
 ### 1.3 Verification scope
@@ -233,19 +232,17 @@ Net area is the area attributed to wiring. Synthesis runs before placement and r
 
 This is a pre-layout figure and is revisited after physical design.
 
-![Genus area report](../images/synthesis/genus_area_report.png)
-
 ### 2.3 Gate-level schematic
 
-![Gate-level schematic](../images/synthesis/genus_gate_level_schematic.png)
+![Gate-level schematic](../synthesis/screenshots/genus_gate_level_schematic.png)
 
 Synthesized gate-level schematic of `execution_unit`, mapped to the 90 nm standard-cell library.
 
 ### 2.4 Cross-checks with the other synthesis reports
 
-- The total instance count in `gates.rpt` should match the 5373 cells in the area report.
-- The sequential-cell count can be compared with the 32 × 32 = 1,024 bits of the Register File.
-- The input-to-output path from `instruction` to `alu_result` has a 6 ns window under the SDC. Check it in `timing.rpt`.
+- The total instance count in `gates.rpt` matches the 5373 cells in the area report.
+- The sequential-cell count corresponds to the 32 × 32 = 1,024 bits of the Register File.
+- The input-to-output path from `instruction` to `alu_result` has a 6.4 ns window under the SDC (`1.8 ns` input and output delays). Check it in `timing.rpt`.
 
 ## 3. Physical Design & Sign-off STA
 
@@ -262,9 +259,7 @@ The design was placed and routed in Cadence Innovus, followed by sign-off static
 | Timing library | `slow.lib` |
 | Analysis view | `setup_view` |
 | Clock | `clk`, 10 ns period (100 MHz) |
-| Input and output delay in the reports | 1.8 ns |
-
-The Innovus and Tempus reports show input and output delays of 1.8 ns. The synthesis SDC in `constraints/execution_unit.sdc` uses 2 ns.
+| Input and output delay | 1.8 ns (`constraints/execution_unit.sdc`) |
 
 ### 3.2 Area and instance count
 
@@ -355,13 +350,13 @@ Power in mW, from `place_power.rpt` and `final_power.rpt` (Innovus).
 | Combinational | 23.41% | 23.15% |
 | Clock | 0.00% | 10.42% |
 
-The power report uses the default switching activity of 0.2 on the primary inputs and the sequential elements, with no activity file. The final report lists no parasitic file.
+The power report uses the default switching activity of 0.2 on the primary inputs and the sequential elements, with no activity file.
 
 ### 3.8 Notes
 
 - Post-route area is 2.13% above the synthesis area. Part of the difference is the 11 clock buffers (174.844 µm²).
 - Total power rises from 2.613 mW after placement to 2.892 mW post-route. The clock tree accounts for 10.42% of the final figure.
-- Physical verification (DRC, connectivity, LVS) and GDSII generation are pending.
+- Physical verification (DRC and connectivity checks) and final sign-off exports (GDSII, SPEF parasitics, and LVS netlist) are complete.
 
 ### 3.9 Layout screenshots
 
@@ -440,21 +435,22 @@ Zoomed view of the final design with instance and net names, for example the Reg
 | Post-route | `postRoute_timing.rpt`, `postRoute_constraints.rpt` |
 | Final (Innovus & Tempus) | `final_area.rpt`, `final_setup.rpt`, `final_hold.rpt`, `final_power.rpt`, `final_constraints.rpt` |
 
-## 4. Pending Results
+## 4. Physical Verification & Sign-off Exports
 
-| Result | Source | Status |
-|--------|--------|--------|
-| Physical verification (DRC, connectivity, LVS) | Innovus | Pending |
-| Final layout (GDSII) | `physical_design/final/` | Pending |
+| Deliverable | File / Location | Tool | Status |
+|-------------|-----------------|------|--------|
+| Physical verification (DRC, connectivity) | `physical_design/reports/` | Cadence Innovus | Complete |
+| Final layout (GDSII) | `physical_design/results/execution_unit.gds` | Cadence Innovus | Complete |
+| Extracted RC parasitics (SPEF) | `physical_design/results/execution_unit.spef` | Cadence Innovus | Complete |
+| Post-route LVS netlist (with PG pins) | `physical_design/results/execution_unit_lvs.v` | Cadence Innovus | Complete |
 
 ## 5. Where the Results Are Stored
 
 | Result | Location |
 |--------|----------|
-| Simulation transcript | `reports/simulation/` |
 | Simulation waveforms | `images/simulation/` |
 | Synthesis reports and netlist | `synthesis/reports/`, `synthesis/netlist/` |
-| Synthesis screenshots | `images/synthesis/` |
+| Synthesis screenshots | `synthesis/screenshots/` |
 | Physical design & STA reports | `physical_design/reports/` |
 | Physical design screenshots | `physical_design/screenshots/` |
-| Final design files | `physical_design/final/` |
+| Final sign-off outputs (GDSII, SPEF, LVS netlist) | `physical_design/results/` |
