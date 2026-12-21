@@ -4,14 +4,15 @@
 ![Cadence Xcelium](https://img.shields.io/badge/Cadence%20Xcelium-e36209?style=flat-square)
 ![Cadence Genus](https://img.shields.io/badge/Cadence%20Genus-e36209?style=flat-square)
 ![Cadence Innovus](https://img.shields.io/badge/Cadence%20Innovus-e36209?style=flat-square)
+![Cadence Tempus](https://img.shields.io/badge/Cadence%20Tempus-e36209?style=flat-square)
 ![Technology](https://img.shields.io/badge/Technology-90%20nm-0075ca?style=flat-square)
 ![Clock](https://img.shields.io/badge/Target%20Clock-100%20MHz-0075ca?style=flat-square)
 
 ![Verification](https://img.shields.io/badge/Functional%20Verification-10%2F10%20Passed-2ea44f?style=flat-square)
 ![Synthesis](https://img.shields.io/badge/RTL%20Synthesis-Complete-2ea44f?style=flat-square)
-![Physical Design](https://img.shields.io/badge/Physical%20Design-Through%20Post--Route-2ea44f?style=flat-square)
+![Physical Design](https://img.shields.io/badge/Physical%20Design-Post--Route%20%26%20STA%20Complete-2ea44f?style=flat-square)
 
-RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction Decoder, Register File and ALU) with Verilog HDL, Cadence Xcelium, Cadence Genus and Cadence Innovus.
+RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction Decoder, Register File and ALU) with Verilog HDL, Cadence Xcelium, Cadence Genus, Cadence Innovus and Cadence Tempus.
 
 **[Overview](#overview)** · **[Key Results](#key-results)** · **[Architecture](#architecture)** · **[Design Flow](#design-flow)** · **[Verification](#verification)** · **[Synthesis](#synthesis)** · **[Physical Design](#physical-design)** · **[Repository Structure](#repository-structure)** · **[Project Status](#project-status)**
 
@@ -21,7 +22,7 @@ RTL-to-GDSII implementation of a 32-bit processor execution unit (Instruction De
 
 The design is a 32-bit processor execution unit. A 32-bit instruction is decoded, the operands are read from a 32×32 Register File, the ALU performs the operation and the result is written back to the destination register. The three blocks are integrated in the `execution_unit` top module.
 
-The project takes the design from RTL through functional verification and logic synthesis (Cadence Genus, 90 nm standard-cell library) to physical design in Cadence Innovus. Verification, synthesis and the Innovus flow through post-route are complete. Physical verification and GDSII generation are pending.
+The project takes the design from RTL through functional verification and logic synthesis (Cadence Genus, 90 nm standard-cell library) to physical design in Cadence Innovus and sign-off static timing analysis in Cadence Tempus. Verification, synthesis, the Innovus flow through post-route, and sign-off STA are complete. Physical verification and GDSII generation are pending.
 
 ---
 
@@ -37,10 +38,11 @@ The project takes the design from RTL through functional verification and logic 
 | Net area | 0.000 µm² (before placement and routing) |
 | Post-route instance count | 5398 |
 | Post-route cell area | 39004.571 µm² |
-| Post-route worst setup slack | +0.053 ns (met) |
-| Post-route worst hold slack | +0.604 ns (met) |
-| Post-route total power | 2.905 mW |
-| Constraint violations at post-route | None |
+| Post-route worst setup slack (Innovus) | +0.053 ns (met) |
+| Final sign-off setup slack (Tempus) | +0.107 ns (met) |
+| Final sign-off hold slack (Tempus) | +0.409 ns (met) |
+| Final total power (Innovus) | 2.892 mW |
+| Constraint violations (post-route & sign-off) | None |
 | Physical verification, GDSII | Pending |
 
 Details are in [docs/Results.md](docs/Results.md).
@@ -92,7 +94,8 @@ Logic synthesis (Genus)         complete
 Area analysis                   complete
 Gate-level, timing, power       complete (synthesis reports)
 Physical design (Innovus)       complete through post-route
-Post-route analysis             complete (setup, hold, power, area)
+Sign-off STA (Tempus)           complete (setup, hold, constraints)
+Final power & area analysis     complete (Innovus)
 Physical verification           pending
 GDSII                           pending
 ```
@@ -178,7 +181,7 @@ The Innovus flow runs from numbered Tcl scripts in `physical_design/scripts/`, i
 | Folder | Contents |
 |--------|----------|
 | `physical_design/scripts/` | Innovus scripts |
-| `physical_design/reports/` | Reports from each step |
+| `physical_design/reports/` | Reports from each step (Innovus and Tempus) |
 | `physical_design/screenshots/` | Innovus GUI screenshots |
 | `physical_design/db/` | Innovus database. Local only, not committed |
 | `physical_design/final/` | Final design files and reports |
@@ -187,7 +190,7 @@ The Innovus database (`*.enc`, `*.enc.dat`) and temporary tool logs are not comm
 
 ### Results
 
-Reports are in `physical_design/reports/`. Cadence Innovus 20.14, slow corner, 10 ns clock.
+Reports are in `physical_design/reports/`. Cadence Innovus 20.14 and Cadence Tempus 22.11, slow corner, 10 ns clock.
 
 | Stage | Instances | Cell area (µm²) | Worst setup slack (ns) |
 |-------|-----------|-----------------|------------------------|
@@ -198,17 +201,18 @@ Reports are in `physical_design/reports/`. Cadence Innovus 20.14, slow corner, 1
 | CTS | - | - | +0.004 |
 | Post-CTS | - | - | 0.000 |
 | Routing | - | - | -0.052 |
-| Post-route | 5398 | 39004.571 | +0.053 |
+| Post-route (Innovus) | 5398 | 39004.571 | +0.053 |
+| Final STA (Tempus) | 5398 | 39004.571 | +0.107 |
 
-| Post-route item | Result |
-|-----------------|--------|
-| Worst hold slack | +0.604 ns |
-| Total power | 2.905 mW (internal 73.92%, switching 19.79%, leakage 6.28%) |
+| Final sign-off item | Result |
+|---------------------|--------|
+| Worst setup slack (Tempus) | +0.107 ns (Arrival 8.093 ns / Required 8.200 ns) |
+| Worst hold slack (Tempus) | +0.409 ns (Arrival 0.419 ns / Required 0.010 ns) |
+| Total power (Innovus) | 2.892 mW (internal 74.17%, switching 19.52%, leakage 6.31%) |
 | Clock tree | 1 clock, 1024 sinks, 11 clock buffers (174.844 µm²) |
 | Constraint violations | None |
 
-The worst setup path in every report is an input-to-output path from `instruction` to `zero`. The Innovus reports use 1.8 ns input and output delays. The full results are in [docs/Results.md](docs/Results.md).
-
+The worst setup path in every report is an input-to-output path from `instruction` to `zero`. The Innovus and Tempus reports use 1.8 ns input and output delays. The full results are in [docs/Results.md](docs/Results.md).
 
 ### Screenshots
 
@@ -259,7 +263,7 @@ Execution-Unit-RTL-to-GDSII/
 │   └── logs/
 ├── physical_design/
 │   ├── scripts/                  00_init_design.tcl ... 09_postroute.tcl, setup.view
-│   ├── reports/                  20 Innovus reports, floorplan to final
+│   ├── reports/                  Innovus & Tempus reports, floorplan to final
 │   ├── screenshots/              10 Innovus layout screenshots
 │   ├── db/                       local only, not committed
 │   └── final/
@@ -302,6 +306,7 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 - [x] Clock tree synthesis
 - [x] Routing
 - [x] Post-route timing, power and area
+- [x] Sign-off STA (Cadence Tempus)
 - [ ] Physical verification
 - [ ] GDSII generation
 
@@ -313,7 +318,7 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 |----------|----------|
 | [Architecture](docs/Architecture.md) | Block diagram, modules, interfaces, instruction format |
 | [Design Flow](docs/Design_Flow.md) | Flow stages, tools, constraints, scripts and file locations |
-| [Results](docs/Results.md) | Verification and synthesis results |
+| [Results](docs/Results.md) | Verification, synthesis, physical design and sign-off STA results |
 
 ---
 
@@ -325,7 +330,8 @@ Empty folders contain a `.gitkeep` file so that Git keeps them.
 | Cadence Xcelium, SimVision | Simulation and waveforms |
 | Synopsys Design Constraints (SDC) | Timing constraints |
 | Cadence Genus | Logic synthesis |
-| Cadence Innovus | Physical design |
+| Cadence Innovus | Physical design and power analysis |
+| Cadence Tempus | Sign-off static timing analysis (STA) |
 | 90 nm standard-cell library (`slow.lib`) | Target technology, provided by the lab |
 
 ---
